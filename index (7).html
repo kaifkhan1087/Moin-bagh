@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MOIN APARTMENT 2 & MOIN BAGH | Township Spatial Brochure</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Pannellum 360 Viewer CSS & JS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+
+  <!-- Leaflet Map CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    :root {
+      /* Apple Light Glass */
+      --bg-base: #eaf1f7;
+      --glass-bg: rgba(255, 255, 255, 0.65);
+      --glass-card: rgba(255, 255, 255, 0.75);
+      --glass-inner: rgba(255, 255, 255, 0.88);
+      --glass-border: rgba(255, 255, 255, 0.95);
+      --glass-shadow: 0 24px 60px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(255, 255, 255, 0.9) inset;
+      --text-main: #1d1d1f;
+      --text-muted: #4b5563;
+      --accent: #0071e3;
+      --accent-glow: rgba(0, 113, 227, 0.22);
+      --gold: #b38a42;
+      --gold-glass: rgba(179, 138, 66, 0.15);
+      --cursor-color: #1d1d1f;
+
+      /* Sky Engine (Day) */
+      --sky-top: #74b9e8;
+      --sky-bottom: #dcf2fd;
+      --sun-color: #ffbc00;
+      --road-fill: #94a3b8;
+    }
+
+    body.dark-mode {
+      /* Apple VisionOS Dark Glass */
+      --bg-base: #05070c;
+      --glass-bg: rgba(16, 22, 34, 0.65);
+      --glass-card: rgba(22, 30, 46, 0.75);
+      --glass-inner: rgba(12, 17, 26, 0.85);
+      --glass-border: rgba(255, 255, 255, 0.18);
+      --glass-shadow: 0 30px 70px rgba(0, 0, 0, 0.6), 0 1px 2px rgba(255, 255, 255, 0.1) inset;
+      --text-main: #f5f5f7;
+      --text-muted: #9aa1b0;
+      --accent: #2997ff;
+      --accent-glow: rgba(41, 151, 255, 0.35);
+      --gold: #dfba73;
+      --gold-glass: rgba(223, 186, 115, 0.22);
+      --cursor-color: #2997ff;
+
+      /* Sky Engine (Night) */
+      --sky-top: #050813;
+      --sky-bottom: #141b2c;
+      --moon-color: #f4f6f0;
+      --road-fill: #1a2232;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      overflow-x: hidden;
+      line-height: 1.55;
+      cursor: none;
+      transition: background 0.6s cubic-bezier(0.16, 1, 0.3, 1), color 0.4s ease;
+    }
+
+    /* Custom Pointer (Desktop) */
+    .cursor-dot, .cursor-outline {
+      position: fixed; top: 0; left: 0;
+      transform: translate(-50%, -50%);
+      border-radius: 50%; z-index: 9999;
+      pointer-events: none;
+    }
+    .cursor-dot { width: 7px; height: 7px; background-color: var(--cursor-color); }
+    .cursor-outline {
+      width: 40px; height: 40px;
+      border: 1px solid var(--text-muted);
+      backdrop-filter: blur(4px);
+      transition: width 0.2s, height 0.2s, background-color 0.2s, border-color 0.2s;
+    }
+    body.hovering .cursor-outline {
+      width: 64px; height: 64px;
+      background-color: var(--accent-glow);
+      border-color: var(--accent);
+    }
+    @media (max-width: 900px) {
+      body { cursor: auto; }
+      .cursor-dot, .cursor-outline { display: none; }
+    }
+
+    /* Desktop Navigation */
+    nav.desktop-nav {
+      position: fixed; top: 20px; left: 50%;
+      transform: translateX(-50%);
+      background: var(--glass-bg);
+      backdrop-filter: blur(30px) saturate(190%);
+      -webkit-backdrop-filter: blur(30px) saturate(190%);
+      border: 1px solid var(--glass-border);
+      padding: 8px 26px; border-radius: 999px; z-index: 100;
+      display: flex; align-items: center; gap: 22px; font-size: 13px; font-weight: 600;
+      box-shadow: var(--glass-shadow);
+    }
+    nav.desktop-nav a { color: var(--text-main); text-decoration: none; opacity: 0.85; transition: all 0.2s; }
+    nav.desktop-nav a:hover { opacity: 1; color: var(--accent); }
+
+    /* Mobile Bottom Navigation Dock */
+    nav.mobile-nav {
+      display: none;
+      position: fixed; bottom: 12px; left: 50%;
+      transform: translateX(-50%);
+      width: 92%; max-width: 420px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(30px) saturate(190%);
+      -webkit-backdrop-filter: blur(30px) saturate(190%);
+      border: 1px solid var(--glass-border);
+      padding: 10px 18px; border-radius: 999px; z-index: 1000;
+      justify-content: space-around; align-items: center;
+      box-shadow: var(--glass-shadow);
+    }
+    nav.mobile-nav a {
+      color: var(--text-main); text-decoration: none; font-size: 12px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; opacity: 0.85;
+    }
+    nav.mobile-nav a:active { color: var(--accent); opacity: 1; }
+
+    /* Theme Toggle Button */
+    .theme-toggle {
+      position: fixed; top: 16px; right: 16px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(30px) saturate(190%);
+      -webkit-backdrop-filter: blur(30px) saturate(190%);
+      border: 1px solid var(--glass-border);
+      color: var(--text-main); width: 44px; height: 44px;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; z-index: 101; font-size: 18px;
+      box-shadow: var(--glass-shadow);
+      transition: transform 0.2s;
+    }
+    .theme-toggle:hover { transform: scale(1.08); }
+
+    /* --- HERO VIEWPORT (RESPONSIVE ARCHITECTURE) --- */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 110px 4% 80px;
+      overflow: hidden;
+      background: linear-gradient(to bottom, var(--sky-top), var(--sky-bottom));
+      transition: background 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+      perspective: 1200px;
+    }
+
+    .scene-container {
+      position: absolute; inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ================= SMOOTH GPU-ACCELERATED SUNRISE & MOONRISE PHYSICS ================= */
+    .sun {
+      position: absolute;
+      top: 10%; right: 16%;
+      width: 85px; height: 85px;
+      background: radial-gradient(circle, #fff7c2 10%, var(--sun-color) 70%);
+      border-radius: 50%;
+      box-shadow: 0 0 50px var(--sun-color), 0 0 100px rgba(255, 188, 0, 0.4);
+      z-index: 1;
+      will-change: transform, opacity;
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+      transition: transform 1.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 1.2s ease;
+    }
+    body.dark-mode .sun {
+      transform: translate3d(0, 350px, 0) scale(0.6);
+      opacity: 0;
+    }
+
+    .moon {
+      position: absolute;
+      top: 10%; right: 16%;
+      width: 75px; height: 75px;
+      background: radial-gradient(circle at 35% 35%, #ffffff 30%, var(--moon-color) 80%);
+      border-radius: 50%;
+      box-shadow: 0 0 35px rgba(255, 255, 255, 0.6);
+      z-index: 1;
+      will-change: transform, opacity;
+      transform: translate3d(0, 350px, 0) scale(0.6);
+      opacity: 0;
+      transition: transform 1.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 1.2s ease;
+    }
+    .moon::after {
+      content: ''; position: absolute;
+      width: 16px; height: 16px;
+      background: rgba(0,0,0,0.06); border-radius: 50%;
+      top: 16px; left: 14px;
+      box-shadow: 22px 8px 0 -4px rgba(0,0,0,0.06), 10px 24px 0 -2px rgba(0,0,0,0.06);
+    }
+    body.dark-mode .moon {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+    }
+
+    .stars { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; z-index: 1; }
+    body.dark-mode .stars { opacity: 1; }
+    .star { position: absolute; background: white; border-radius: 50%; animation: twinkle 2.5s infinite ease-in-out; }
+    @keyframes twinkle { 0%, 100% { opacity: 0.25; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.3); } }
+
+    .cloud-layer { position: absolute; width: 100%; height: 100%; top: 0; left: 0; z-index: 2; pointer-events: none; }
+    .svg-cloud { position: absolute; fill: rgba(255, 255, 255, 0.65); animation: floatCloud linear infinite; }
+    body.dark-mode .svg-cloud { fill: rgba(255, 255, 255, 0.08); }
+    .c1 { width: 200px; top: 12%; animation-duration: 38s; left: -250px; }
+    .c2 { width: 260px; top: 22%; animation-duration: 52s; animation-delay: -18s; left: -300px; opacity: 0.85; }
+    @keyframes floatCloud { 0% { transform: translateX(-350px); } 100% { transform: translateX(115vw); } }
+
+    .birds-container { position: absolute; top: 14%; left: -120px; z-index: 2; animation: birdFlyPath 18s linear infinite; }
+    body.dark-mode .birds-container { opacity: 0; }
+    .bird-wing-left, .bird-wing-right { fill: #334155; transform-origin: 12px 12px; animation: flap 0.35s ease-in-out infinite alternate; }
+    @keyframes flap { 0% { transform: scaleY(1); } 100% { transform: scaleY(-0.7); } }
+    @keyframes birdFlyPath { 0% { transform: translate(0, 0); } 50% { transform: translate(60vw, 15px); } 100% { transform: translate(115vw, -10px); } }
+
+    /* --- 3D STRUCTURAL ISOMETRIC TOWNSHIP --- */
+    .township-master-canvas {
+      position: absolute; bottom: 58px; right: 0.5%;
+      width: 1000px; height: 540px; z-index: 2;
+      display: flex; align-items: flex-end; justify-content: flex-end;
+      transform-style: preserve-3d;
+      transition: transform 0.15s ease-out;
+      transform-origin: bottom right;
+    }
+
+    /* Desktop Tooltip */
+    .structure-tooltip {
+      position: fixed; pointer-events: none; z-index: 999;
+      background: var(--glass-card); backdrop-filter: blur(24px);
+      border: 1px solid var(--glass-border); padding: 8px 14px;
+      border-radius: 12px; font-size: 12px; font-weight: 700;
+      color: var(--text-main); box-shadow: var(--glass-shadow);
+      opacity: 0; transform: translate(-50%, -120%);
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    /* 1. Moin Bagh Kids' Adventure Park */
+    .garden-zone {
+      position: absolute; left: 0; bottom: 0; width: 220px; height: 180px;
+      z-index: 4; display: flex; flex-direction: column; justify-content: flex-end;
+      cursor: pointer; pointer-events: auto;
+      transform-style: preserve-3d; transition: transform 0.25s ease;
+    }
+    .garden-zone:hover { transform: translateZ(15px) translateY(-3px); }
+
+    .garden-lawn {
+      position: absolute; bottom: 0; left: 0; width: 100%; height: 34px;
+      background: linear-gradient(to top, #15803d, #22c55e);
+      border-radius: 14px 14px 0 0; box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+    }
+    body.dark-mode .garden-lawn { background: linear-gradient(to top, #052e16, #14532d); }
+    
+    .garden-path {
+      position: absolute; bottom: 0; left: 45%; width: 26px; height: 34px;
+      background: #e2e8f0; border-radius: 4px 4px 0 0; opacity: 0.85;
+      background-image: repeating-linear-gradient(0deg, #cbd5e1 0, #cbd5e1 2px, transparent 2px, transparent 6px);
+    }
+    body.dark-mode .garden-path { background: #334155; }
+
+    .flower-bushes {
+      position: absolute; bottom: 28px; left: 0; width: 100%; height: 16px;
+      background: repeating-linear-gradient(90deg, #ec4899 0, #f43f5e 8px, #a855f7 16px, #eab308 24px, #22c55e 32px);
+      border-radius: 8px; opacity: 0.95; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+
+    .park-swing { position: absolute; bottom: 36px; left: 10px; width: 68px; height: 85px; }
+    .swing-frame {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      border-top: 5px solid #b45309; border-left: 4px solid #b45309; border-right: 4px solid #b45309;
+      transform: perspective(200px) rotateX(10deg); border-radius: 4px 4px 0 0;
+    }
+    .swing-ropes {
+      position: absolute; top: 5px; left: 14px; width: 40px; height: 56px;
+      border-left: 2px solid #64748b; border-right: 2px solid #64748b;
+      transform-origin: top center; animation: swingMotion 2.2s ease-in-out infinite alternate;
+    }
+    .swing-seat { position: absolute; bottom: 0; left: -4px; width: 48px; height: 5px; background: #ef4444; border-radius: 3px; }
+    @keyframes swingMotion { 0% { transform: rotate(20deg); } 100% { transform: rotate(-20deg); } }
+
+    .park-seesaw { position: absolute; bottom: 38px; left: 90px; width: 55px; height: 32px; }
+    .seesaw-pivot {
+      position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 0; height: 0;
+      border-left: 8px solid transparent; border-right: 8px solid transparent;
+      border-bottom: 16px solid #475569;
+    }
+    .seesaw-plank {
+      position: absolute; top: 8px; left: -8px; width: 70px; height: 4px;
+      background: #f59e0b; border-radius: 2px;
+      transform-origin: center center; animation: seesawMotion 2.8s ease-in-out infinite alternate;
+    }
+    .seesaw-plank::before, .seesaw-plank::after {
+      content: ''; position: absolute; top: -6px; width: 8px; height: 6px;
+      background: #3b82f6; border-radius: 2px;
+    }
+    .seesaw-plank::before { left: 4px; }
+    .seesaw-plank::after { right: 4px; }
+    @keyframes seesawMotion { 0% { transform: rotate(14deg); } 100% { transform: rotate(-14deg); } }
+
+    .park-slide { position: absolute; bottom: 36px; left: 150px; width: 65px; height: 75px; }
+    .slide-ladder {
+      position: absolute; left: 0; bottom: 0; width: 5px; height: 68px; background: #0284c7;
+      border-radius: 2px;
+    }
+    .slide-chute {
+      position: absolute; left: 0; top: 6px; width: 62px; height: 12px;
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      transform-origin: left top; transform: rotate(40deg); border-radius: 4px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    .park-fairy-lamp { position: absolute; bottom: 34px; left: 78px; width: 3px; height: 48px; background: #475569; }
+    .park-fairy-lamp::after {
+      content: ''; position: absolute; top: 0; left: -3px; width: 9px; height: 9px;
+      background: #fef08a; border-radius: 50%; box-shadow: 0 0 10px #fef08a;
+    }
+
+    /* 2. Community Masjid */
+    .masjid-zone {
+      position: absolute; left: 225px; bottom: 0; width: 140px; height: 250px;
+      z-index: 3; display: flex; flex-direction: column; justify-content: flex-end;
+      align-items: center; cursor: pointer; pointer-events: auto;
+      transform-style: preserve-3d; transition: transform 0.25s ease;
+    }
+    .masjid-zone:hover { transform: translateZ(20px) translateY(-4px); }
+
+    .masjid-main-body {
+      width: 85px; height: 95px; background: #fdfbf7;
+      border: 2px solid #dfba73; border-radius: 6px 6px 0 0;
+      position: relative; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      display: flex; flex-direction: column; align-items: center; justify-content: space-around;
+      padding: 6px 0;
+    }
+    body.dark-mode .masjid-main-body { background: #1a2233; border-color: rgba(223, 186, 115, 0.4); }
+
+    .masjid-dome {
+      position: absolute; top: -42px; width: 62px; height: 44px;
+      background: radial-gradient(circle at 35% 30%, #ffffff 10%, #d4af37 80%);
+      border-radius: 50% 50% 10% 10%; box-shadow: 0 4px 12px rgba(212, 175, 55, 0.35);
+    }
+    body.dark-mode .masjid-dome { background: radial-gradient(circle at 35% 30%, #e2e8f0 10%, #b38a42 80%); }
+    .dome-finial { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); width: 3px; height: 14px; background: #d4af37; }
+    .dome-finial::after { content: '☪'; position: absolute; top: -10px; left: -5px; font-size: 11px; color: #d4af37; }
+
+    .masjid-minaret {
+      position: absolute; left: -18px; bottom: 0; width: 18px; height: 190px;
+      background: linear-gradient(to right, #f1ebd8, #fffdfa);
+      border: 1.5px solid #dfba73; border-radius: 3px 3px 0 0;
+      display: flex; flex-direction: column; align-items: center;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.2);
+    }
+    body.dark-mode .masjid-minaret { background: #161e2e; }
+
+    .minaret-balcony { position: absolute; top: 40px; width: 24px; height: 6px; background: #d4af37; border-radius: 2px; }
+    .minaret-top-dome { position: absolute; top: -20px; width: 18px; height: 20px; background: #d4af37; border-radius: 50% 50% 10% 10%; }
+    .minaret-top-dome::after { content: ''; position: absolute; top: -6px; left: 7px; width: 2px; height: 6px; background: #d4af37; }
+
+    .islamic-arch-window {
+      width: 18px; height: 28px; background: #0f172a;
+      border-radius: 10px 10px 2px 2px; border: 1px solid #dfba73;
+      transition: background 0.6s ease;
+    }
+    body.dark-mode .islamic-arch-window { background: #fef08a; box-shadow: 0 0 10px rgba(254, 240, 138, 0.85); }
+    .masjid-door { width: 24px; height: 38px; background: #5c3a21; border-radius: 12px 12px 0 0; border: 1px solid #dfba73; }
+
+    /* 3. 50+ Residency Bungalows */
+    .residency-rowhouse-grid {
+      position: absolute; left: 370px; bottom: 0; width: 350px; height: 260px;
+      z-index: 3; display: flex; flex-direction: column; justify-content: flex-end;
+      cursor: pointer; pointer-events: auto;
+    }
+    .residency-compound-wall {
+      position: absolute; bottom: 0; left: 0; width: 100%; height: 52px;
+      background: #f1ebd8; border-top: 3px solid #d4af37;
+      border-radius: 4px 4px 0 0; z-index: 5;
+      display: flex; align-items: center; justify-content: space-around;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+    }
+    body.dark-mode .residency-compound-wall { background: #1e293b; border-color: rgba(255,255,255,0.15); }
+    
+    .residency-nameplate { padding: 2px 5px; background: #8c4f27; color: #fff; font-size: 7px; font-weight: 800; border-radius: 2px; }
+    .flora-strip {
+      position: absolute; bottom: 0; left: 0; width: 100%; height: 12px;
+      background: repeating-linear-gradient(90deg, #ec4899 0, #f43f5e 6px, #a855f7 12px, #3b82f6 18px);
+    }
+
+    .rowhouses-wrapper { width: 100%; height: 215px; display: flex; justify-content: space-between; position: relative; z-index: 2; }
+    .residency-unit {
+      width: 82px; height: 100%; position: relative; margin-right: 3px;
+      transform-style: preserve-3d; transition: transform 0.25s ease;
+    }
+    .residency-unit:hover { transform: translateZ(20px) translateY(-4px); }
+    
+    .stone-pillar {
+      position: absolute; top: 0; right: -4px; width: 7px; height: 100%;
+      background: repeating-linear-gradient(0deg, #78716c 0, #78716c 3px, #57534e 3px, #57534e 6px);
+      z-index: 4; border-radius: 1px;
+    }
+
+    .r-ground-floor {
+      position: absolute; bottom: 0; left: 0; width: 100%; height: 95px;
+      background: linear-gradient(to right, #6e3e1e, #8c4f27);
+      border-radius: 2px; display: flex; align-items: center; justify-content: space-around;
+      padding-bottom: 20px;
+    }
+    .r-window { width: 30px; height: 36px; background: #0f172a; border-radius: 2px; border: 1.5px solid #64748b; }
+    .r-door { width: 18px; height: 44px; background: #451a03; border-radius: 2px 2px 0 0; }
+
+    .r-first-floor-box {
+      position: absolute; top: 12px; left: 0; width: 100%; height: 104px;
+      background: #fbf5ea; border: 4px solid #5a4b41; border-radius: 4px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.25);
+      display: flex; flex-direction: column; justify-content: space-between; padding: 5px;
+    }
+    body.dark-mode .r-first-floor-box { background: #334155; border-color: #1e293b; }
+
+    .r-balcony-inner {
+      width: 100%; height: 56px; background: #0f172a;
+      border-radius: 2px; border: 1.5px solid #cbd5e1; position: relative; overflow: hidden;
+    }
+    .r-jaali-panel {
+      position: absolute; top: 0; right: 0; width: 20px; height: 100%;
+      background: repeating-linear-gradient(45deg, #c7b299 0, #c7b299 2px, transparent 2px, transparent 6px);
+      border-left: 1.5px solid #5a4b41;
+    }
+    .r-glass-railing {
+      position: absolute; bottom: 0; left: 0; width: 100%; height: 20px;
+      background: rgba(147, 197, 253, 0.45); border-top: 1px solid #fff;
+    }
+    .r-topiary-pot {
+      position: absolute; top: -15px; left: 10px; width: 12px; height: 12px;
+      background: #15803d; border-radius: 50%;
+    }
+
+    /* 4. Apartment Towers */
+    .moin-apartment-towers {
+      position: absolute; right: 0; bottom: 0; width: 280px; height: 530px;
+      display: flex; align-items: flex-end; z-index: 2;
+      cursor: pointer; pointer-events: auto;
+      transform-style: preserve-3d; transition: transform 0.25s ease;
+    }
+    .moin-apartment-towers:hover { transform: translateZ(15px) translateY(-4px); }
+
+    .block-rear {
+      width: 80px; height: 480px; background: #6b4c35;
+      border-top: 6px solid #4a3323; margin-right: -10px; z-index: 1;
+      border-radius: 4px 4px 0 0; box-shadow: inset 0 0 20px rgba(0,0,0,0.4);
+    }
+    .block-center {
+      width: 100px; height: 440px; background: #5a3d28;
+      border-top: 6px solid #e2d7c9; margin-right: -10px; z-index: 2;
+      box-shadow: -8px 0 18px rgba(0,0,0,0.35);
+    }
+    .block-front {
+      width: 125px; height: 400px; background: #452d1d;
+      position: relative; z-index: 3;
+      box-shadow: -10px 0 25px rgba(0,0,0,0.5);
+    }
+
+    .sloped-roof-crown {
+      position: absolute; top: -52px; left: 0; width: 100%; height: 52px;
+      background: linear-gradient(135deg, #7c5438 0%, #452d1d 100%);
+      clip-path: polygon(0 100%, 50% 0%, 100% 100%);
+    }
+
+    .balcony-level {
+      height: 52px; margin: 6px 6px; background: #eae1d7;
+      border-left: 8px solid #8c5d3b; border-right: 8px solid #8c5d3b;
+      border-bottom: 3px solid #fff; display: flex; align-items: center; justify-content: space-around;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.25);
+    }
+    .window-slit {
+      width: 16px; height: 26px; background: #1e293b; border-radius: 2px;
+      border: 1px solid #94a3b8; transition: background 0.6s ease;
+    }
+    body.dark-mode .window-slit { background: #0f172a; }
+    body.dark-mode .window-slit.lit {
+      background: #fef08a; box-shadow: 0 0 12px rgba(254, 240, 138, 0.85);
+    }
+
+    .stilt-parking-floor {
+      height: 52px; background: #22150b;
+      display: flex; align-items: center; justify-content: space-around;
+      border-top: 4px solid #d4af37;
+    }
+    .stilt-pillar { width: 9px; height: 100%; background: #5c3a21; }
+    .parked-car-silhouette {
+      width: 28px; height: 14px; background: #cbd5e1; border-radius: 4px 4px 0 0;
+    }
+
+    /* Street Lamps & Road Traffic */
+    .street-lamps { position: absolute; bottom: 58px; left: 0; width: 100%; height: 95px; z-index: 4; pointer-events: none; }
+    .lamp-pole {
+      position: absolute; bottom: 0; width: 4px; height: 85px;
+      background: linear-gradient(to top, #475569, #94a3b8); border-radius: 2px;
+    }
+    .lamp-pole::before {
+      content: ''; position: absolute; top: 0; left: -14px; width: 18px; height: 6px;
+      border-top: 3px solid #94a3b8; border-left: 3px solid #94a3b8; border-top-left-radius: 12px;
+    }
+    .lamp-pole::after {
+      content: ''; position: absolute; top: 4px; left: -18px; width: 10px; height: 7px;
+      background: #e2e8f0; border-radius: 2px;
+    }
+    .lamp-1 { left: 28%; }
+    .lamp-2 { left: 68%; }
+
+    body.dark-mode .lamp-pole::after {
+      background: #fef08a; box-shadow: 0 0 18px #fef08a, 0 0 35px rgba(254, 240, 138, 0.8);
+    }
+    .lamp-cone {
+      position: absolute; top: 12px; left: -75px; width: 120px; height: 95px;
+      background: radial-gradient(ellipse at 50% 0%, rgba(254, 240, 138, 0.45) 0%, rgba(254, 240, 138, 0.08) 50%, transparent 75%);
+      opacity: 0; transition: opacity 1.2s ease;
+      clip-path: polygon(45% 0%, 55% 0%, 100% 100%, 0% 100%);
+    }
+    body.dark-mode .lamp-cone { opacity: 1; }
+
+    .township-road {
+      position: absolute; bottom: 0; left: 0; width: 100%; height: 58px;
+      background: var(--road-fill); border-top: 3px solid rgba(255, 255, 255, 0.4);
+      z-index: 5; overflow: hidden; transition: background 1.5s ease;
+    }
+    .road-stripes {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 100%; height: 3px;
+      background: repeating-linear-gradient(90deg, #fff 0, #fff 28px, transparent 28px, transparent 56px);
+    }
+
+    .vector-car { position: absolute; height: 22px; width: 62px; z-index: 6; }
+    .wheel {
+      position: absolute; bottom: -2px; width: 10px; height: 10px;
+      background: #1e293b; border-radius: 50%; border: 2px solid #94a3b8;
+      animation: rotateWheel 0.6s linear infinite;
+    }
+    .wheel-f { right: 8px; }
+    .wheel-r { left: 8px; }
+    @keyframes rotateWheel { 100% { transform: rotate(360deg); } }
+
+    .car-lane-1 { bottom: 28px; animation: driveForward 9s linear infinite; }
+    .car-lane-1-b { bottom: 28px; animation: driveForward 13s linear infinite -6s; }
+    .headlight-beam {
+      position: absolute; right: -75px; top: -6px; width: 80px; height: 32px;
+      background: linear-gradient(to right, rgba(255, 245, 160, 0.85) 0%, rgba(255, 245, 160, 0.3) 40%, transparent 100%);
+      clip-path: polygon(0 35%, 100% 0%, 100% 100%, 0 65%);
+      pointer-events: none;
+    }
+
+    .car-lane-2 { bottom: 6px; animation: driveReverse 8.5s linear infinite; transform: scaleX(-1); }
+    .car-lane-2-b { bottom: 6px; animation: driveReverse 12s linear infinite -4s; transform: scaleX(-1); }
+    .taillight-bloom {
+      position: absolute; left: -8px; top: 6px; width: 14px; height: 10px;
+      background: radial-gradient(circle, #ff2222 30%, rgba(255, 34, 34, 0.8) 60%, transparent 100%);
+      border-radius: 50%;
+    }
+
+    @keyframes driveForward { 0% { left: -100px; } 100% { left: 105vw; } }
+    @keyframes driveReverse { 0% { right: -100px; } 100% { right: 105vw; } }
+
+    /* --- LEFT SIDE COMPACT GLASS HUD --- */
+    .glass-card {
+      background: var(--glass-card);
+      backdrop-filter: blur(30px) saturate(190%);
+      -webkit-backdrop-filter: blur(30px) saturate(190%);
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      box-shadow: var(--glass-shadow);
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+    }
+
+    .hero-glass-left {
+      position: relative; z-index: 6;
+      max-width: 480px;
+      padding: 40px 32px;
+      text-align: left;
+    }
+    .apple-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 16px; background: var(--glass-inner);
+      border-radius: 999px; border: 1px solid var(--glass-border);
+      color: var(--text-main); font-size: 11px; font-weight: 700; margin-bottom: 12px;
+    }
+    .hero-title {
+      font-size: clamp(26px, 3.6vw, 42px);
+      font-weight: 800; letter-spacing: -1.5px;
+      color: var(--text-main); margin-bottom: 4px; line-height: 1.15;
+    }
+    .hero-subtitle { font-size: 18px; font-weight: 600; color: var(--gold); margin-bottom: 10px; }
+    .hero-desc { color: var(--text-muted); font-size: 14px; margin-bottom: 20px; line-height: 1.5; }
+
+    /* Mobile Interactive Stage Chips */
+    .mobile-township-stage {
+      display: none;
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: var(--glass-inner);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+    }
+    .mobile-chips-title {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 6px; text-align: left;
+    }
+    .mobile-structure-chips {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none;
+    }
+    .mobile-structure-chips::-webkit-scrollbar { display: none; }
+    .m-chip {
+      flex: 0 0 auto;
+      background: var(--glass-card);
+      border: 1px solid var(--glass-border);
+      padding: 6px 12px; border-radius: 99px;
+      font-size: 11.5px; font-weight: 700; color: var(--text-main);
+      display: flex; align-items: center; gap: 5px; cursor: pointer;
+    }
+
+    /* Mobile Bottom Sheet Drawer */
+    .mobile-sheet-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(8px); z-index: 2000;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+    }
+    .mobile-sheet-overlay.active { opacity: 1; pointer-events: auto; }
+    .mobile-sheet-content {
+      position: absolute; bottom: 0; left: 0; width: 100%;
+      background: var(--card-solid, #ffffff);
+      border-top-left-radius: 28px; border-top-right-radius: 28px;
+      padding: 24px 20px 40px; box-shadow: var(--glass-shadow);
+      transform: translateY(100%); transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    body.dark-mode .mobile-sheet-content { background: #121927; }
+    .mobile-sheet-overlay.active .mobile-sheet-content { transform: translateY(0); }
+    .sheet-handle { width: 44px; height: 5px; background: var(--text-muted); opacity: 0.3; border-radius: 99px; margin: 0 auto 16px; }
+
+    /* Buttons */
+    .btn-apple {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 26px; background: var(--text-main);
+      color: var(--bg-base); font-weight: 600; font-size: 13.5px;
+      border-radius: 999px; text-decoration: none; cursor: pointer; border: none;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.15); transition: all 0.2s ease;
+    }
+    .btn-apple:hover { transform: scale(1.02); opacity: 0.95; }
+    .btn-apple-gold {
+      background: linear-gradient(135deg, #dfba73 0%, #b38a42 100%);
+      color: #000;
+    }
+
+    /* Common Sections */
+    .section { padding: 80px 20px; max-width: 1220px; margin: 0 auto; }
+    .section-title { text-align: center; margin-bottom: 40px; }
+    .section-title span.tagline {
+      color: var(--accent); text-transform: uppercase; letter-spacing: 1.5px;
+      font-size: 11px; font-weight: 700; display: block; margin-bottom: 6px;
+    }
+    .section-title h2 { font-size: clamp(24px, 3.5vw, 36px); font-weight: 800; letter-spacing: -1px; }
+    .section-title p { color: var(--text-muted); margin-top: 6px; font-size: 14px; }
+
+    /* 360 Studio */
+    .viewer-box { padding: 20px; }
+    .apple-segmented {
+      display: flex; justify-content: center; gap: 6px; flex-wrap: wrap;
+      background: var(--glass-inner); padding: 5px; border-radius: 999px;
+      border: 1px solid var(--glass-border); width: fit-content; margin: 0 auto 16px;
+    }
+    .segment-btn {
+      background: transparent; color: var(--text-muted);
+      border: none; padding: 8px 18px; border-radius: 999px;
+      cursor: pointer; font-weight: 600; font-size: 12.5px; transition: all 0.2s ease;
+    }
+    .segment-btn.active {
+      background: var(--text-main); color: var(--bg-base);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    #panorama-container { width: 100%; height: 420px; border-radius: 20px; overflow: hidden; }
+
+    /* Floor Plan Inspector */
+    .plan-selector { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .plan-pill {
+      background: var(--glass-card); backdrop-filter: blur(28px);
+      border: 1px solid var(--glass-border); color: var(--text-main);
+      padding: 16px 20px; border-radius: 20px; cursor: pointer; text-align: left;
+      transition: all 0.2s ease; box-shadow: var(--glass-shadow);
+    }
+    .plan-pill strong { display: block; font-size: 14.5px; margin-bottom: 2px; font-weight: 700; }
+    .plan-pill span { font-size: 12px; color: var(--text-muted); }
+    .plan-pill.active { border-color: var(--accent); background: var(--accent-glow); }
+
+    .plan-grid-card {
+      padding: 26px; display: grid; grid-template-columns: 1.15fr 1fr;
+      gap: 25px; align-items: start;
+    }
+    .plan-image-viewport {
+      position: relative; background: #000; border-radius: 18px;
+      height: 360px; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; border: 1px solid var(--glass-border); padding: 10px;
+    }
+    .plan-image-viewport img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+    .hotspot {
+      position: absolute; width: 26px; height: 26px;
+      background: var(--accent); border: 2px solid #fff;
+      border-radius: 50%; color: #fff; font-size: 11px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: 0 0 15px var(--accent-glow);
+      animation: pulse 2s infinite; z-index: 10;
+    }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+
+    .dimensions-table { width: 100%; border-collapse: separate; border-spacing: 0 6px; margin: 16px 0; font-size: 13px; }
+    .dimensions-table th { color: var(--text-muted); font-size: 10.5px; text-transform: uppercase; padding: 6px 10px; text-align: left; }
+    .dimensions-table td {
+      padding: 9px 12px; background: var(--glass-inner); color: var(--text-main);
+      border-top: 1px solid var(--glass-border); border-bottom: 1px solid var(--glass-border);
+    }
+    .dimensions-table tr.active-row td { background: var(--accent-glow); border-color: var(--accent); }
+    .dimensions-table tr td:first-child { border-left: 1px solid var(--glass-border); border-top-left-radius: 10px; border-bottom-left-radius: 10px; font-weight: 700; }
+    .dimensions-table tr td:last-child { border-right: 1px solid var(--glass-border); border-top-right-radius: 10px; border-bottom-right-radius: 10px; }
+
+    /* Specifications */
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .feat-card { padding: 22px; border-radius: 20px; transition: transform 0.2s ease; }
+    .feat-card .icon-wrap { font-size: 24px; margin-bottom: 8px; }
+    .feat-card h4 { font-size: 15px; font-weight: 700; color: var(--text-main); margin-bottom: 4px; }
+    .feat-card p { color: var(--text-muted); font-size: 12.5px; line-height: 1.5; }
+
+    /* Map & Calculator */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    #project-map { height: 350px; border-radius: 20px; overflow: hidden; border: 1px solid var(--glass-border); }
+    .calc-card { padding: 24px; display: flex; flex-direction: column; justify-content: space-between; }
+    .slider-box { margin-bottom: 14px; }
+    .slider-box label { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 6px; color: var(--text-muted); font-weight: 600; }
+    .slider-box label strong { color: var(--text-main); }
+    input[type="range"] {
+      width: 100%; accent-color: var(--accent); height: 5px;
+      background: rgba(0,0,0,0.08); border-radius: 4px; cursor: pointer;
+    }
+
+    /* Lead Form */
+    .lead-box { padding: 36px 24px; text-align: center; margin-top: 50px; }
+    .lead-form {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px; margin-top: 20px; max-width: 860px; margin-left: auto; margin-right: auto;
+    }
+    .lead-form input, .lead-form select {
+      padding: 12px 16px; border-radius: 999px; border: 1px solid var(--glass-border);
+      background: var(--glass-inner); color: var(--text-main); font-size: 13px; outline: none;
+    }
+
+    /* Floating Quick Bar */
+    .floating-bar { position: fixed; bottom: 24px; right: 24px; display: flex; gap: 10px; z-index: 999; }
+    .float-btn {
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid var(--glass-border); color: var(--text-main);
+      padding: 12px 20px; border-radius: 999px; font-weight: 600; font-size: 13px;
+      display: flex; align-items: center; gap: 6px; text-decoration: none;
+      box-shadow: var(--glass-shadow); transition: transform 0.2s;
+    }
+
+    footer {
+      border-top: 1px solid var(--glass-border);
+      padding: 30px 20px 80px; text-align: center; font-size: 12px; color: var(--text-muted);
+    }
+
+    /* --- MOBILE DEDICATED LAYOUT & UNBLOCKED CELESTIAL SKY (<900px) --- */
+    @media (max-width: 900px) {
+      .desktop-nav, .floating-bar { display: none !important; }
+      nav.mobile-nav { display: flex; }
+      
+      .hero {
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+        padding: 70px 16px 75px;
+        min-height: 100vh;
+      }
+
+      /* Compact Top Header so Sun/Moon & Skyline are unblocked */
+      .hero-glass-left {
+        max-width: 100%;
+        text-align: center;
+        padding: 18px 16px;
+        border-radius: 20px;
+        margin-bottom: auto;
+        backdrop-filter: blur(20px);
+      }
+      .apple-tag { font-size: 10px; padding: 4px 12px; margin-bottom: 6px; }
+      .hero-title { font-size: 20px; line-height: 1.2; margin-bottom: 2px; }
+      .hero-subtitle { font-size: 13.5px; margin-bottom: 6px; }
+      .hero-desc { display: none; }
+      
+      .mobile-township-stage { display: block; margin-top: 8px; }
+
+      /* Mobile Sun & Moon Placement (Top Right in Clear View) */
+      .sun, .moon {
+        top: 14px;
+        right: 70px;
+        width: 48px;
+        height: 48px;
+        box-shadow: 0 0 25px var(--sun-color);
+      }
+      body.dark-mode .sun {
+        transform: translate3d(0, 180px, 0) scale(0.5);
+        opacity: 0;
+      }
+      .moon {
+        transform: translate3d(0, 180px, 0) scale(0.5);
+        opacity: 0;
+      }
+      body.dark-mode .moon {
+        transform: translate3d(0, 0, 0) scale(1);
+        opacity: 1;
+      }
+
+      /* 100% VISIBLE TOWNSHIP CANVAS (Positioned on mobile screen) */
+      .township-master-canvas {
+        position: relative;
+        right: auto;
+        bottom: 0;
+        width: 1000px;
+        height: 420px;
+        transform: scale(0.38) translateY(120px);
+        transform-origin: bottom center;
+        margin-bottom: 0px;
+        opacity: 1;
+      }
+      
+      .plan-grid-card, .grid-2 { grid-template-columns: 1fr; }
+      .plan-image-viewport { height: 260px; }
+      #panorama-container { height: 320px; }
+      .section { padding: 50px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Pointer (Desktop) -->
+  <div class="cursor-dot" data-cursor-dot></div>
+  <div class="cursor-outline" data-cursor-outline></div>
+
+  <!-- Desktop Hover Tooltip -->
+  <div class="structure-tooltip" id="structure-tip">Moin Township Element</div>
+
+  <!-- Mobile Bottom Sheet Details Drawer -->
+  <div class="mobile-sheet-overlay" id="mobileSheet" onclick="closeSheet(event)">
+    <div class="mobile-sheet-content">
+      <div class="sheet-handle"></div>
+      <h3 id="sheet-title" style="font-size: 18px; font-weight: 800; color: var(--text-main); margin-bottom: 6px;"></h3>
+      <p id="sheet-desc" style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 18px; line-height: 1.5;"></p>
+      <div id="sheet-badges" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;"></div>
+      <a id="sheet-action" href="#" target="_blank" class="btn-apple btn-apple-gold" style="width: 100%; text-decoration: none;">
+        WhatsApp પર વિગત મેળવો
+      </a>
+    </div>
+  </div>
+
+  <!-- Theme Toggle Button -->
+  <button class="theme-toggle" id="theme-btn" aria-label="Toggle Theme">☀️</button>
+
+  <!-- Desktop Quick Actions -->
+  <div class="floating-bar">
+    <a href="https://api.whatsapp.com/send?phone=919601490599&text=Hello%2C%20I%20want%20details%20for%20MOIN%20APARTMENT%202" target="_blank" class="float-btn">
+      <span>💬</span> WhatsApp Desk
+    </a>
+  </div>
+
+  <!-- Desktop Dynamic Island Nav -->
+  <nav class="desktop-nav">
+    <a href="#home">Overview</a>
+    <a href="#tour">360° Studio</a>
+    <a href="#plans">Dimensions</a>
+    <a href="#specs">Engineering</a>
+    <a href="#location">Map & EMI</a>
+  </nav>
+
+  <!-- Mobile Bottom Navigation Dock -->
+  <nav class="mobile-nav">
+    <a href="#home"><span>🏠</span>Home</a>
+    <a href="#tour"><span>🔄</span>360°</a>
+    <a href="#plans"><span>📐</span>Plans</a>
+    <a href="#specs"><span>🏛️</span>Specs</a>
+    <a href="https://api.whatsapp.com/send?phone=919601490599&text=Hello%2C%20I%20want%20details" target="_blank" style="color: #22c55e;"><span>💬</span>Chat</a>
+  </nav>
+
+  <!-- Hero Viewport -->
+  <header class="hero" id="home">
+    <div class="scene-container">
+      <div class="sun"></div>
+      <div class="moon"></div>
+
+      <div class="stars">
+        <div class="star" style="top: 8%; left: 15%; width: 3px; height: 3px; animation-delay: 0.2s;"></div>
+        <div class="star" style="top: 20%; left: 45%; width: 2px; height: 2px; animation-delay: 0.8s;"></div>
+        <div class="star" style="top: 12%; left: 75%; width: 4px; height: 4px; animation-delay: 0.4s;"></div>
+      </div>
+
+      <div class="cloud-layer">
+        <svg class="svg-cloud c1" viewBox="0 0 24 16">
+          <path d="M19.5,8 C19.2,4.7 16.5,2 13,2 C10.2,2 7.8,3.7 6.8,6.2 C6.3,6.1 5.6,6 5,6 C2.2,6 0,8.2 0,11 C0,13.8 2.2,16 5,16 L19,16 C21.8,16 24,13.8 24,11 C24,8.5 22,6.4 19.5,8 Z"/>
+        </svg>
+        <svg class="svg-cloud c2" viewBox="0 0 24 16">
+          <path d="M19.5,8 C19.2,4.7 16.5,2 13,2 C10.2,2 7.8,3.7 6.8,6.2 C6.3,6.1 5.6,6 5,6 C2.2,6 0,8.2 0,11 C0,13.8 2.2,16 5,16 L19,16 C21.8,16 24,13.8 24,11 C24,8.5 22,6.4 19.5,8 Z"/>
+        </svg>
+      </div>
+
+      <div class="birds-container">
+        <svg width="40" height="25" viewBox="0 0 24 16">
+          <path class="bird-wing-left" d="M12,12 Q6,2 0,6 Q6,10 12,12 Z" />
+          <path class="bird-wing-right" d="M12,12 Q18,2 24,6 Q18,10 12,12 Z" />
+        </svg>
+      </div>
+
+      <!-- Street Lamps -->
+      <div class="street-lamps">
+        <div class="lamp-pole lamp-1"><div class="lamp-cone"></div></div>
+        <div class="lamp-pole lamp-2"><div class="lamp-cone"></div></div>
+      </div>
+
+      <!-- Paved RCC Road with Two-Way Traffic -->
+      <div class="township-road">
+        <div class="road-stripes"></div>
+
+        <div class="vector-car car-lane-1">
+          <svg viewBox="0 0 62 22" width="100%" height="100%">
+            <path d="M5,16 L12,8 Q18,4 28,4 L44,4 Q52,8 58,16 Z" fill="#0284c7" />
+            <path d="M15,9 L26,6 L42,6 L48,9 Z" fill="rgba(255,255,255,0.7)" />
+          </svg>
+          <div class="wheel wheel-f"></div>
+          <div class="wheel wheel-r"></div>
+          <div class="headlight-beam"></div>
+        </div>
+
+        <div class="vector-car car-lane-1-b">
+          <svg viewBox="0 0 62 22" width="100%" height="100%">
+            <path d="M5,16 L12,8 Q18,4 28,4 L44,4 Q52,8 58,16 Z" fill="#dfba73" />
+            <path d="M15,9 L26,6 L42,6 L48,9 Z" fill="rgba(255,255,255,0.7)" />
+          </svg>
+          <div class="wheel wheel-f"></div>
+          <div class="wheel wheel-r"></div>
+          <div class="headlight-beam"></div>
+        </div>
+
+        <div class="vector-car car-lane-2">
+          <svg viewBox="0 0 62 22" width="100%" height="100%">
+            <path d="M5,16 L12,8 Q18,4 28,4 L44,4 Q52,8 58,16 Z" fill="#475569" />
+            <path d="M15,9 L26,6 L42,6 L48,9 Z" fill="rgba(255,255,255,0.7)" />
+          </svg>
+          <div class="wheel wheel-f"></div>
+          <div class="wheel wheel-r"></div>
+          <div class="taillight-bloom"></div>
+        </div>
+
+        <div class="vector-car car-lane-2-b">
+          <svg viewBox="0 0 62 22" width="100%" height="100%">
+            <path d="M5,16 L12,8 Q18,4 28,4 L44,4 Q52,8 58,16 Z" fill="#0f766e" />
+            <path d="M15,9 L26,6 L42,6 L48,9 Z" fill="rgba(255,255,255,0.7)" />
+          </svg>
+          <div class="wheel wheel-f"></div>
+          <div class="wheel wheel-r"></div>
+          <div class="taillight-bloom"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Apple Glass Left HUD -->
+    <div class="glass-card hero-glass-left">
+      <div class="apple-tag">🎠 Kids Park • 🕌 Mosque • 🏢 Luxury Living</div>
+      <div class="hero-title">MOIN APARTMENT 2 & MOIN BAGH</div>
+      <div class="hero-subtitle">તમારા સપનાનું આધુનિક ઘર</div>
+      <p class="hero-desc">૫૦+ લક્ઝરી ૨ BHK રો-હાઉસ રેસિડેન્સી, મોઇન બાગ કિડ્સ પ્લે ગાર્ડન, મસ્જિદ અને હાઈ-રાઈઝ પ્રીમિયમ એપાર્ટમેન્ટ્સ.</p>
+      
+      <!-- Mobile Interactive Stage Chips -->
+      <div class="mobile-township-stage">
+        <div class="mobile-chips-title">Tap to Explore Elements:</div>
+        <div class="mobile-structure-chips">
+          <div class="m-chip" onclick="openStructure('park')">🎠 Kids Park</div>
+          <div class="m-chip" onclick="openStructure('apartment')">🏢 Apartment 2</div>
+          <div class="m-chip" onclick="openStructure('residency')">🏡 50+ Residency</div>
+          <div class="m-chip" onclick="openStructure('masjid')">🕌 Masjid</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 12px;">
+        <a href="#plans" class="btn-apple btn-apple-gold">Explore Floor Plans ➔</a>
+      </div>
+    </div>
+
+    <!-- COMPLETE 3D TOWNSHIP PANORAMA -->
+    <div class="township-master-canvas" id="interactive-township">
+      
+      <!-- A. KIDS' ADVENTURE PARK -->
+      <div class="garden-zone" onclick="openStructure('park')" data-info="🌿 Moin Bagh Kids' Adventure Park (Swings, Seesaw, Slide & Fairylights)">
+        <div class="park-swing">
+          <div class="swing-frame"></div>
+          <div class="swing-ropes"><div class="swing-seat"></div></div>
+        </div>
+        <div class="park-seesaw">
+          <div class="seesaw-pivot"></div>
+          <div class="seesaw-plank"></div>
+        </div>
+        <div class="park-slide">
+          <div class="slide-ladder"></div>
+          <div class="slide-chute"></div>
+        </div>
+        <div class="park-fairy-lamp"></div>
+        <div class="flower-bushes"></div>
+        <div class="garden-path"></div>
+        <div class="garden-lawn"></div>
+      </div>
+
+      <!-- B. COMMUNITY MASJID -->
+      <div class="masjid-zone" onclick="openStructure('masjid')" data-info="🕌 Moin Bagh Community Masjid & Prayer Hall">
+        <div class="masjid-main-body">
+          <div class="masjid-dome"><div class="dome-finial"></div></div>
+          <div class="islamic-arch-window"></div>
+          <div class="masjid-door"></div>
+        </div>
+        <div class="masjid-minaret">
+          <div class="minaret-top-dome"></div>
+          <div class="minaret-balcony"></div>
+        </div>
+      </div>
+
+      <!-- C. 50+ RESIDENCY ROW-HOUSES -->
+      <div class="residency-rowhouse-grid" onclick="openStructure('residency')" data-info="🏡 Moin Bagh Residency (50+ G+1 Luxury Row-House Bungalows)">
+        <div class="residency-compound-wall">
+          <div class="residency-nameplate">BUNGLOW NO</div>
+          <div class="residency-nameplate">BUNGLOW NO</div>
+          <div class="residency-nameplate">BUNGLOW NO</div>
+          <div class="flora-strip"></div>
+        </div>
+
+        <div class="rowhouses-wrapper">
+          <div class="residency-unit">
+            <div class="r-topiary-pot"></div>
+            <div class="r-first-floor-box">
+              <div class="r-balcony-inner"><div class="r-glass-railing"></div></div>
+              <div class="r-jaali-panel"></div>
+            </div>
+            <div class="r-ground-floor"><div class="r-window"></div><div class="r-door"></div></div>
+            <div class="stone-pillar"></div>
+          </div>
+
+          <div class="residency-unit">
+            <div class="r-topiary-pot"></div>
+            <div class="r-first-floor-box">
+              <div class="r-balcony-inner"><div class="r-glass-railing"></div></div>
+              <div class="r-jaali-panel"></div>
+            </div>
+            <div class="r-ground-floor"><div class="r-window"></div><div class="r-door"></div></div>
+            <div class="stone-pillar"></div>
+          </div>
+
+          <div class="residency-unit">
+            <div class="r-topiary-pot"></div>
+            <div class="r-first-floor-box">
+              <div class="r-balcony-inner"><div class="r-glass-railing"></div></div>
+              <div class="r-jaali-panel"></div>
+            </div>
+            <div class="r-ground-floor"><div class="r-window"></div><div class="r-door"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- D. MOIN APARTMENT 2 MULTI-TOWER ELEVATION -->
+      <div class="moin-apartment-towers" onclick="openStructure('apartment')" data-info="🏢 MOIN APARTMENT 2 (Block A, B, C High-Rise & Stilt Parking)">
+        <div class="block-rear">
+          <div class="balcony-level"><div class="window-slit lit"></div><div class="window-slit"></div></div>
+          <div class="balcony-level"><div class="window-slit"></div><div class="window-slit lit"></div></div>
+          <div class="balcony-level"><div class="window-slit lit"></div><div class="window-slit"></div></div>
+          <div class="balcony-level"><div class="window-slit"></div><div class="window-slit lit"></div></div>
+          <div class="balcony-level"><div class="window-slit lit"></div><div class="window-slit"></div></div>
+          <div class="balcony-level"><div class="window-slit"></div><div class="window-slit lit"></div></div>
+        </div>
+
+        <div class="block-center">
+          <div class="balcony-level"><div class="window-slit"></div><div class="window-slit lit"></div><div class="window-slit"></div></div>
+          <div class="balcony-level"><div class="window-slit lit"></div><div class="window-slit"></div><div class="window-slit lit"></div></div>
+          <div class="balcony-level"><div class="window-slit"></div><div class="window-slit lit"></div><div class="window-slit"></div></div>
+          <div class="balcony-level"><div class="window-slit lit"></div><div class="window-slit"></div><div class="window-slit lit"></div></div>
+          <div class="balcony-level"><div class="window-slit"></div><div class="window-slit lit"></div><div class="window-slit"></div></div>
+        </div>
+
+        <div class="block-front">
+          <div class="sloped-roof-crown"></div>
+          <div class="balcony-level"><div class="window-slit lit"></div><div class="window-slit"></div><div class="window-slit lit"></div></div>
+          <div class="balcony-level"><div class="window-slit"></div><div class="window-slit lit"></div><div class="window-slit"></div></div>
+          <div class="balcony-level"><div class="window-slit lit"></div><div class="window-slit"></div><div class="window-slit lit"></div></div>
+          <div class="balcony-level"><div class="window-slit"></div><div class="window-slit lit"></div><div class="window-slit"></div></div>
+          <div class="stilt-parking-floor">
+            <div class="stilt-pillar"></div>
+            <div class="parked-car-silhouette"></div>
+            <div class="stilt-pillar"></div>
+            <div class="parked-car-silhouette" style="background:#475569;"></div>
+            <div class="stilt-pillar"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- 360 Studio -->
+  <section class="section" id="tour">
+    <div class="section-title">
+      <span class="tagline">Spatial Walkthrough</span>
+      <h2>360° Interactive Studio</h2>
+      <p>Click & drag to explore high-definition panoramic spaces</p>
+    </div>
+
+    <div class="glass-card viewer-box">
+      <div class="apple-segmented">
+        <button class="segment-btn active" onclick="switch360('hall')">Living Hall</button>
+        <button class="segment-btn" onclick="switch360('bedroom')">Master Suite</button>
+        <button class="segment-btn" onclick="switch360('kitchen')">Modular Kitchen</button>
+      </div>
+      <div id="panorama-container"></div>
+    </div>
+  </section>
+
+  <!-- Hotspot Dimensions Section -->
+  <section class="section" id="plans">
+    <div class="section-title">
+      <span class="tagline">Interactive Blueprints</span>
+      <h2>Floor Plans & Room Dimensions</h2>
+      <p>Tap numbered hotspots to reveal room dimensions</p>
+    </div>
+
+    <div class="plan-selector">
+      <div class="plan-pill active" onclick="changePlan('standard')">
+        <strong>Standard 2 BHK Apartment</strong>
+        <span>Flats: A-101, A-102, A-103, B-101, B-102</span>
+      </div>
+      <div class="plan-pill" onclick="changePlan('executive')">
+        <strong>Executive 2 BHK (With Store)</strong>
+        <span>Corner & Double Balcony Units</span>
+      </div>
+      <div class="plan-pill" onclick="changePlan('residency')">
+        <strong>Moin Bagh 2 BHK Residency</strong>
+        <span>50+ G+1 Luxury Row-House Units</span>
+      </div>
+    </div>
+
+    <div class="glass-card plan-grid-card">
+      <div>
+        <div class="apple-segmented" style="margin-bottom: 12px;">
+          <button id="btn-2d" class="segment-btn active" onclick="toggleView('2d')">2D Blueprint</button>
+          <button id="btn-3d" class="segment-btn" onclick="toggleView('3d')">3D Cut Section</button>
+        </div>
+
+        <div class="plan-image-viewport">
+          <img id="active-plan-img" src="" alt="Floor Plan" />
+          <div class="hotspot" style="top: 52%; left: 55%;" onclick="highlightRoom(0)" title="Drawing Room">1</div>
+          <div class="hotspot" style="top: 75%; left: 30%;" onclick="highlightRoom(1)" title="Bed Room">2</div>
+          <div class="hotspot" style="top: 25%; left: 60%;" onclick="highlightRoom(2)" title="Kitchen">3</div>
+          <div class="hotspot" style="top: 25%; left: 30%;" onclick="highlightRoom(3)" title="Wash Area">4</div>
+        </div>
+      </div>
+
+      <div>
+        <h3 id="plan-title" style="font-size: 20px; font-weight: 700; margin-bottom: 4px;"></h3>
+        <p id="plan-description" style="color: var(--text-muted); font-size: 13px; margin-bottom: 12px;"></p>
+
+        <table class="dimensions-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Space</th>
+              <th>Dimensions</th>
+              <th>Feature</th>
+            </tr>
+          </thead>
+          <tbody id="dimensions-rows"></tbody>
+        </table>
+
+        <a id="download-plan-btn" href="#" target="_blank" class="btn-apple" style="width: 100%; text-decoration: none; margin-top: 6px;">
+          Connect on WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Engineering Specs -->
+  <section class="section" id="specs">
+    <div class="section-title">
+      <span class="tagline">Built to Last</span>
+      <h2>Engineering & Specifications</h2>
+      <p>Premium material choices for timeless durability</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="glass-card feat-card">
+        <div class="icon-wrap">🏛️</div>
+        <h4>સ્ટ્રક્ચર (Structure)</h4>
+        <p>ભૂકંપ પ્રતિરોધક ફ્રેમ સ્ટ્રક્ચર (Earthquake Resistant RCC).</p>
+      </div>
+      <div class="glass-card feat-card">
+        <div class="icon-wrap">✨</div>
+        <h4>ફ્લોરીંગ (Flooring)</h4>
+        <p>દરેક રૂમમાં પ્રીમિયમ વિટ્રિફાઈડ ટાઈલ્સ (Vitrified Tiles).</p>
+      </div>
+      <div class="glass-card feat-card">
+        <div class="icon-wrap">🍳</div>
+        <h4>કિચન (Kitchen)</h4>
+        <p>પોલિશ્ડ ગ્રેનાઈટ પ્લેટફોર્મ, ગ્લેઝ્ડ ટાઈલ્સ અને એસ.એસ. સિંક.</p>
+      </div>
+      <div class="glass-card feat-card">
+        <div class="icon-wrap">🚪</div>
+        <h4>ઓપનિંગ્સ (Openings)</h4>
+        <p>લેમિનેટ મેઈન ડોર અને પાવડર કોટેડ એલ્યુમિનિયમ સેક્શન બારી.</p>
+      </div>
+      <div class="glass-card feat-card">
+        <div class="icon-wrap">⚡</div>
+        <h4>ઇલેક્ટ્રિકલ (Wiring)</h4>
+        <p>કન્સીલ લાઈટીંગ સ્ટેન્ડર્ડ ISI વાયર્સ અને મોડ્યુલર સ્વિચ.</p>
+      </div>
+      <div class="glass-card feat-card">
+        <div class="icon-wrap">💧</div>
+        <h4>પ્લમ્બિંગ & પાણી</h4>
+        <p>ISI પાઈપ ફીટીંગ્સ, પ્રીમિયમ સેનેટરી વેર અને સ્વતંત્ર બોરવેલ.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Location Map -->
+  <section class="section" id="location">
+    <div class="grid-2">
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+          <h3 style="font-size: 17px; font-weight: 700;">📍 Location & Accessibility</h3>
+          <a href="https://share.google/jJiw0f4QyU97pJjrb" target="_blank" class="btn-apple" style="padding: 7px 16px; font-size: 12px; background: #ea4335; color: #fff; text-decoration: none;">
+            Google Maps પર ખોલો 📍
+          </a>
+        </div>
+        <div id="project-map"></div>
+      </div>
+
+      <div class="glass-card calc-card">
+        <h3 style="font-size: 17px; font-weight: 700; margin-bottom: 12px;">💰 Loan & EMI Estimator</h3>
+        
+        <div class="slider-box">
+          <label><span>Loan Amount:</span> <strong id="val-loan">₹ 25,00,000</strong></label>
+          <input type="range" id="rng-loan" min="1000000" max="6000000" step="50000" value="2500000" oninput="runEMI()" />
+        </div>
+        <div class="slider-box">
+          <label><span>Interest Rate:</span> <strong id="val-rate">8.5%</strong></label>
+          <input type="range" id="rng-rate" min="6.5" max="12.0" step="0.1" value="8.5" oninput="runEMI()" />
+        </div>
+        <div class="slider-box">
+          <label><span>Tenure:</span> <strong id="val-year">20 Years</strong></label>
+          <input type="range" id="rng-year" min="5" max="30" step="1" value="20" oninput="runEMI()" />
+        </div>
+
+        <div style="background: var(--glass-inner); border: 1px solid var(--glass-border); padding: 14px; border-radius: 14px; text-align: center;">
+          <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); font-weight: 600;">Monthly Installment</div>
+          <div style="font-size: 26px; font-weight: 800; color: var(--text-main);" id="emi-out">₹ 21,693</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lead Box -->
+    <div class="glass-card lead-box">
+      <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 6px;">Request Digital Brochure & Pricing</h2>
+      <p style="color: var(--text-muted); font-size: 13.5px;">Direct connection with our site sales desk.</p>
+      
+      <form class="lead-form" onsubmit="submitInquiry(event)">
+        <input type="text" id="cust-name" placeholder="Full Name" required />
+        <input type="tel" id="cust-phone" placeholder="WhatsApp Number" required />
+        <select id="cust-flat">
+          <option value="Moin Bagh 2 BHK Residency Unit" selected>Moin Bagh 2 BHK Residency (Row-House)</option>
+          <option value="Standard 2 BHK Apartment">Standard 2 BHK Apartment</option>
+          <option value="Executive 2 BHK Apartment">Executive 2 BHK Apartment</option>
+        </select>
+        <button type="submit" class="btn-apple">Connect Now ➔</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>© 2026 MOIN APARTMENT 2 & MOIN BAGH • All Rights Reserved.</p>
+  </footer>
+
+  <script>
+    /* 1. Theme Switcher */
+    const themeBtn = document.getElementById('theme-btn');
+    themeBtn.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      const isDark = document.body.classList.contains('dark-mode');
+      themeBtn.textContent = isDark ? '🌙' : '☀️';
+    });
+
+    /* 2. Desktop Hover Tracking */
+    const cursorDot = document.querySelector('[data-cursor-dot]');
+    const cursorOutline = document.querySelector('[data-cursor-outline]');
+    const townshipCanvas = document.getElementById('interactive-township');
+    const structureTip = document.getElementById('structure-tip');
+
+    window.addEventListener("mousemove", (e) => {
+      if (window.innerWidth <= 900) return;
+      const x = e.clientX; const y = e.clientY;
+      cursorDot.style.left = `${x}px`; cursorDot.style.top = `${y}px`;
+      cursorOutline.animate({ left: `${x}px`, top: `${y}px` }, { duration: 350, fill: "forwards" });
+
+      const centerX = window.innerWidth / 2;
+      const centerY = window.innerHeight / 2;
+      const tiltX = (y - centerY) / centerY * 4;
+      const tiltY = (x - centerX) / centerX * -6;
+
+      if (townshipCanvas) {
+        townshipCanvas.style.transform = `perspective(1000px) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
+      }
+    });
+
+    /* 3. Desktop Tooltip */
+    document.querySelectorAll('[data-info]').forEach(el => {
+      el.addEventListener('mousemove', (e) => {
+        if (window.innerWidth <= 900) return;
+        structureTip.textContent = el.getAttribute('data-info');
+        structureTip.style.left = `${e.clientX}px`;
+        structureTip.style.top = `${e.clientY - 20}px`;
+        structureTip.style.opacity = '1';
+      });
+      el.addEventListener('mouseleave', () => {
+        structureTip.style.opacity = '0';
+      });
+    });
+
+    /* 4. Mobile Bottom Sheet Structure Modal */
+    const structureDetails = {
+      apartment: {
+        title: "MOIN APARTMENT 2 (High-Rise Towers)",
+        desc: "Block A, B, અને C હાઈ-રાઈઝ ટાવર્સ જેમાં ગ્રાઉન્ડ ફ્લોર સ્ટીલ્ટ કાર પાર્કિંગ, ૭'૦\" વાઈડ કોરિડોર, ઓટોમેટિક લિફ્ટ અને ઓપન સ્કાય વેન્ટિલેશન (OTS) છે.",
+        badges: ["🏢 1 & 2 BHK Series", "🚗 Stilt Parking", "🛗 Automatic Lifts", "💨 OTS Cross-Air"],
+        waText: "Hello, I want details regarding MOIN APARTMENT 2 High-Rise Towers."
+      },
+      residency: {
+        title: "Moin Bagh Residency (50+ Row-House Bungalows)",
+        desc: "૫૦+ સ્વતંત્ર G+1 લક્ઝરી ૨ BHK રો-હાઉસ બંગલોઝ. આગળ પ્રાઇવેટ પાર્કિંગ, CNC જાલી બાલ્કની અને પ્રાઈવેટ ઓપન ટેરેસ ગાર્ડન.",
+        badges: ["🏡 50+ G+1 Row-Houses", "🌸 Private Porch", "🌿 Terrace Deck", "🪵 Teakwood Finish"],
+        waText: "Hello, I want details regarding Moin Bagh 50+ Residency Bungalows."
+      },
+      masjid: {
+        title: "Moin Bagh Community Masjid",
+        desc: "મોઇન બાગ સોસાયટીના રહીશો માટે સમર્પિત વિશાળ સેન્ટ્રલ મસ્જિદ અને ઇસ્લામિક આર્કિટેક્ચરલ મિનાર સાથે નમાઝ હોલ.",
+        badges: ["🕌 Community Prayer Hall", "✨ Islamic Dome & Minaret", "💧 Wudu Facility"],
+        waText: "Hello, I want information regarding Moin Bagh Community Masjid & Township."
+      },
+      park: {
+        title: "Moin Bagh Kids' Adventure Park",
+        desc: "બાળકો માટે સ્વિંગ્સ (ઝૂલા), સીસો (ઉંચક-નીચક), લપસણી (સ્લાઈડ), લીલાછમ લૉન અને ફેમિલી ઈવનિંગ વોક માટે બાગાયતી ગાર્ડન એરિયા.",
+        badges: ["🎠 Swings & Seesaw", "🎢 Adventure Slide", "🌿 Lush Green Turf", "💐 Flower Beds & Pathway"],
+        waText: "Hello, I want information regarding Moin Bagh Kids' Park & Amenities."
+      }
+    };
+
+    function openStructure(key) {
+      const data = structureDetails[key];
+      if (!data) return;
+      document.getElementById('sheet-title').innerText = data.title;
+      document.getElementById('sheet-desc').innerText = data.desc;
+      
+      let badgesHTML = "";
+      data.badges.forEach(b => {
+        badgesHTML += `<span style="background:var(--glass-inner); border:1px solid var(--glass-border); padding:4px 10px; border-radius:99px; font-size:11px; font-weight:700; color:var(--accent);">${b}</span>`;
+      });
+      document.getElementById('sheet-badges').innerHTML = badgesHTML;
+      document.getElementById('sheet-action').href = `https://api.whatsapp.com/send?phone=919601490599&text=${encodeURIComponent(data.waText)}`;
+      
+      document.getElementById('mobileSheet').classList.add('active');
+    }
+
+    function closeSheet(e) {
+      if (e.target.id === 'mobileSheet' || e.target.classList.contains('sheet-handle')) {
+        document.getElementById('mobileSheet').classList.remove('active');
+      }
+    }
+
+    /* 5. 360 Panorama */
+    const panoramaData = {
+      hall: { img: "https://pannellum.org/images/alma.jpg" },
+      bedroom: { img: "https://pannellum.org/images/cerro-toco-0.jpg" },
+      kitchen: { img: "https://pannellum.org/images/bma-0.jpg" }
+    };
+
+    let pViewer = pannellum.viewer('panorama-container', {
+      type: 'equirectangular',
+      panorama: panoramaData.hall.img,
+      autoLoad: true,
+      autoRotate: -2,
+      compass: false,
+      showZoomCtrl: false
+    });
+
+    function switch360(roomKey) {
+      pViewer.destroy();
+      pViewer = pannellum.viewer('panorama-container', {
+        type: 'equirectangular',
+        panorama: panoramaData[roomKey].img,
+        autoLoad: true,
+        autoRotate: -2,
+        compass: false,
+        showZoomCtrl: false
+      });
+      document.querySelectorAll('.apple-segmented .segment-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+    }
+
+    /* 6. Floor Plans Data & Hotspots */
+    const realEstateFlats = {
+      standard: {
+        title: "Standard 2 BHK Apartment",
+        description: "સંપૂર્ણ વેન્ટિલેટેડ 2 BHK જેમાં ડ્રોઇંગ રૂમ, બેડરૂમ, કિચન સાથે વોશ એરિયા અને અલગ બાલ્કની છે.",
+        img2d: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=900",
+        img3d: "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=900",
+        rooms: [
+          { num: "1", name: "Drawing Room", size: "10'0\" x 15'0\"", note: "Wide entrance foyer" },
+          { num: "2", name: "Bed Room", size: "11'6\" x 10'0\"", note: "Natural cross air" },
+          { num: "3", name: "Kitchen", size: "10'0\" x 8'0\"", note: "Granite platform" },
+          { num: "4", name: "Wash Area", size: "4'0\" x 8'0\"", note: "Attached to kitchen" }
+        ]
+      },
+      executive: {
+        title: "Executive 2 BHK (With Store & 2 Balconies)",
+        description: "વિશાળ ડ્રોઇંગ રૂમ સાથે એક્સ્ટ્રા સ્ટોર રૂમ અને 2 મોટી બાલ્કનીનું ઉત્કૃષ્ટ આયોજન.",
+        img2d: "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=900",
+        img3d: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=900",
+        rooms: [
+          { num: "1", name: "Drawing Room", size: "15'0\" x 12'0\"", note: "Expansive living space" },
+          { num: "2", name: "Bed Room 1", size: "10'0\" x 11'0\"", note: "Private balcony" },
+          { num: "3", name: "Kitchen", size: "10'0\" x 8'0\"", note: "L-shaped counter" },
+          { num: "4", name: "Store Room", size: "4'0\" x 3'6\"", note: "Dry storage" }
+        ]
+      },
+      residency: {
+        title: "Moin Bagh 2 BHK Luxury Residency (Row-House)",
+        description: "૫૦+ સ્વતંત્ર G+1 રો-હાઉસ વિલા - આગળ પ્રાઇવેટ પાર્કિંગ, ટેરેસ ગાર્ડન અને કિડ્સ પ્લે એરિયા સાથે.",
+        img2d: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=900",
+        img3d: "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=900",
+        rooms: [
+          { num: "1", name: "Ground Living Hall", size: "14'0\" x 16'0\"", note: "Attached wooden porch" },
+          { num: "2", name: "Master Bedroom (1st Flr)", size: "12'0\" x 14'0\"", note: "CNC Jaali Balcony" },
+          { num: "3", name: "Modular Kitchen", size: "10'0\" x 9'0\"", note: "Separate dining niche" },
+          { num: "4", name: "Private Terrace", size: "14'0\" x 10'0\"", note: "Open sky topiary deck" }
+        ]
+      }
+    };
+
+    let currentPlanKey = 'standard';
+    let currentViewType = '2d';
+
+    function renderPlan() {
+      const data = realEstateFlats[currentPlanKey];
+      document.getElementById('plan-title').innerText = data.title;
+      document.getElementById('plan-description').innerText = data.description;
+      document.getElementById('active-plan-img').src = currentViewType === '2d' ? data.img2d : data.img3d;
+
+      let rowsHTML = "";
+      data.rooms.forEach((r, idx) => {
+        rowsHTML += `
+          <tr id="row-${idx}">
+            <td style="color: var(--accent); font-weight: 800;">${r.num}</td>
+            <td>${r.name}</td>
+            <td style="font-weight: 700;">${r.size}</td>
+            <td style="color: var(--text-muted);">${r.note}</td>
+          </tr>
+        `;
+      });
+      document.getElementById('dimensions-rows').innerHTML = rowsHTML;
+      document.getElementById('download-plan-btn').href = `https://api.whatsapp.com/send?phone=919601490599&text=${encodeURIComponent('Hello, I want details for ' + data.title)}`;
+    }
+
+    function highlightRoom(index) {
+      document.querySelectorAll('.dimensions-table tr').forEach(row => row.classList.remove('active-row'));
+      const target = document.getElementById(`row-${index}`);
+      if (target) {
+        target.classList.add('active-row');
+        target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function changePlan(key) {
+      currentPlanKey = key;
+      document.querySelectorAll('.plan-pill').forEach(btn => btn.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+      renderPlan();
+    }
+
+    function toggleView(view) {
+      currentViewType = view;
+      document.getElementById('btn-2d').classList.toggle('active', view === '2d');
+      document.getElementById('btn-3d').classList.toggle('active', view === '3d');
+      renderPlan();
+    }
+    renderPlan();
+
+    /* 7. Leaflet Map */
+    const lat = 23.0225, lng = 72.5714;
+    const map = L.map('project-map').setView([lat, lng], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+    
+    const popupContent = `
+      <div style="font-size: 12px; font-weight: 700; line-height: 1.4;">
+        <span style="color: #0071e3;">🏢 MOIN APARTMENT 2 & MOIN BAGH</span><br>
+        <span style="color: #64748b; font-weight: 500;">Township & Residency Scheme</span><br>
+        <a href="https://share.google/jJiw0f4QyU97pJjrb" target="_blank" style="color: #ea4335; text-decoration: underline; font-weight: 700; display: inline-block; margin-top: 4px;">Google Maps Navigation ➔</a>
+      </div>
+    `;
+    L.marker([lat, lng]).addTo(map).bindPopup(popupContent).openPopup();
+
+    /* 8. EMI Calculator */
+    function runEMI() {
+      const P = parseFloat(document.getElementById('rng-loan').value);
+      const r = (parseFloat(document.getElementById('rng-rate').value) / 12) / 100;
+      const n = parseFloat(document.getElementById('rng-year').value) * 12;
+
+      document.getElementById('val-loan').innerText = '₹ ' + P.toLocaleString('en-IN');
+      document.getElementById('val-rate').innerText = document.getElementById('rng-rate').value + '%';
+      document.getElementById('val-year').innerText = document.getElementById('rng-year').value + ' Years';
+
+      const emi = (P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+      document.getElementById('emi-out').innerText = '₹ ' + Math.round(emi).toLocaleString('en-IN');
+    }
+    runEMI();
+
+    /* 9. WhatsApp Lead Submission */
+    function submitInquiry(e) {
+      e.preventDefault();
+      const phoneBuilder = "919601490599";
+      const name = document.getElementById('cust-name').value;
+      const phone = document.getElementById('cust-phone').value;
+      const flat = document.getElementById('cust-flat').value;
+
+      const text = `*Inquiry - MOIN APARTMENT 2 & MOIN BAGH RESIDENCY*%0A%0A` +
+                   `👤 *Name:* ${encodeURIComponent(name)}%0A` +
+                   `📞 *Phone:* ${encodeURIComponent(phone)}%0A` +
+                   `🏢 *Unit:* ${encodeURIComponent(flat)}`;
+
+      window.open(`https://api.whatsapp.com/send?phone=${phoneBuilder}&text=${text}`, '_blank');
+    }
+  </script>
+</body>
+</html>
